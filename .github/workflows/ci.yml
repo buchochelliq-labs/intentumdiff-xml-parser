@@ -11,4 +11,6 @@ permissions:
 jobs:
   ci:
     uses: buchochelliq-labs/intentumdiff-plugin-sdk/.github/workflows/parser-ci.yml@main
+    with:
+      enforce-compliance-tests: true
     secrets: inherit

@@ -643,6 +643,22 @@ fn parse_source(source: &str) -> Result<CstNode, String> {
     Ok(node_to_cst(tree.root_node(), source.as_bytes()))
 }
 
+/// The tree for empty or whitespace-only input: the grammar's root with no children. The
+/// SDK conformance suite requires a real tree here, not an error envelope.
+fn empty_root(root: &CstNode) -> SemanticNode {
+    SemanticNodeBuilder::new(
+        "0",
+        &root.node_type,
+        &root.node_type,
+        root.start_line,
+        root.start_col,
+        root.end_line,
+        root.end_col,
+        "",
+    )
+    .build()
+}
+
 fn process_impl(source: &str) -> String {
     let root: CstNode = match parse_source(source) {
         Ok(n) => n,
@@ -652,6 +668,7 @@ fn process_impl(source: &str) -> String {
     let mut memo: HashMap<usize, String> = HashMap::new();
     let sem = match convert(&root, "0", &mut memo) {
         Some(n) => n,
+        None if source.trim().is_empty() => empty_root(&root),
         None => return r#"{"error":"Empty semantic tree"}"#.to_string(),
     };
     match serde_json::to_string(&sem) {
@@ -720,6 +737,32 @@ export!(XmlParser);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn compliance_process(source: &str) -> String {
+        XmlParser::process(source.to_string(), "xml".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        XmlParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            ("data.xml", "", "xml"),
+            ("example.xml", "", "xml"),
+            ("notes.unrecognised-extension", "", ""),
+        ],
+        grammar_id: "xml",
+        language_ids: ["xml"],
+        samples: [
+            &XmlParser::example("xml".to_string()).old,
+            &XmlParser::example("xml".to_string()).new,
+        ],
+        exported_grammar_id: XmlParser::grammar_id,
+        exported_language_ids: XmlParser::language_ids,
+    }
     use crate::exports::intentdiff::plugin::parser::Guest;
     use intentumdiff_plugin_sdk::testing as t;
 

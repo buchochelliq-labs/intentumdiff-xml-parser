@@ -146,8 +146,8 @@ dependencies = [
 
 [[package]]
 name = "intentumdiff-plugin-sdk"
-version = "0.1.0"
-source = "git+https://github.com/buchochelliq-labs/intentumdiff-plugin-sdk?tag=v0.1.0#908a8a1d31d084afb38d3dcb91142fc0726046de"
+version = "0.0.3-beta.1"
+source = "git+https://github.com/buchochelliq-labs/intentumdiff-plugin-sdk?tag=v0.0.3-beta.1#7f9fc82fb572f57119d0ecc64d232974bb7dc8e3"
 dependencies = [
  "hex",
  "serde",
